@@ -7,18 +7,37 @@ MODEL = "openrouter/liquid/lfm-3-1.7b:free"
 [tasks.transcribe]
 run = "cargo run"
 
-[tasks.go]
-dir = "./"
-run = "cargo run"
-depends = ["download", "convert"]
-
 [tasks.download]
-# usage = "arg '[url]' help=Dw abt it"
-run = "yt-dlp -t mp3 -o output.mp3 ${usage_url: -$(wl-paste)}"
+description = "Downloads from youtube"
+run = "yt-dlp -t mp3 -o output.mp3 '${usage_url:-$(wl-paste)}'"
 
 [tasks.convert]
-run = "ffmpeg -i 'output.mp3' -acodec pcm_s16le -ac 1 -ar 16000 audio.wav"
-wait_for = ["download"]
+run = "ffmpeg -i output.mp3 -acodec pcm_s16le -ac 1 -ar 16000 audio.wav"
+
+[tasks.go]
+usage = 'arg "<url>"'
+run = ["""
+  #!/usr/bin/env bash
+
+  yt-dlp -t mp3 -o output.mp3 "${usage_url:-$(wl-paste)}"
+    """, { task = "convert" }, "./target/release/transcribeRust"]
+
+[tasks.deploy]
+description = "Deploy application"
+usage = '''
+arg "<environment>" help="Target environment" {
+  choices "dev" "staging" "prod"
+}
+flag "-v --verbose" help="Enable verbose output"
+flag "--region <region>" help="AWS region" default="us-east-1" env="AWS_REGION"
+'''
+run = '''
+#!/usr/bin/env bash
+if [ "${usage_verbose:-false}" = "true" ]; then
+  echo "Verbose mode enabled"
+fi
+echo "Deploying to ${usage_environment?} in ${usage_region?}"
+'''
 
 [tools]
 clang = "latest"
