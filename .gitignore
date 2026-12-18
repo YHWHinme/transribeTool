@@ -1,0 +1,6 @@
+/target
+/Summaries
+/models
+/Output
+*.wav
+*.mp3

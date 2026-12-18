@@ -1,0 +1,26 @@
+[env]
+SOUNDFILE_PATH = "audio.wav"
+WHISPER_PATH = "models/ggml-small.bin"
+ENDPOINT = "http://localhost:20128/v1"
+MODEL = "openrouter/liquid/lfm-3-1.7b:free"
+
+[tasks.transcribe]
+run = "cargo run"
+
+[tasks.go]
+dir = "./"
+run = "cargo run"
+depends = ["download", "convert"]
+
+[tasks.download]
+# usage = "arg '[url]' help=Dw abt it"
+run = "yt-dlp -t mp3 -o output.mp3 ${usage_url: -$(wl-paste)}"
+
+[tasks.convert]
+run = "ffmpeg -i 'output.mp3' -acodec pcm_s16le -ac 1 -ar 16000 audio.wav"
+wait_for = ["download"]
+
+[tools]
+clang = "latest"
+cmake = "4.5.1"
+jujutsu = "latest"

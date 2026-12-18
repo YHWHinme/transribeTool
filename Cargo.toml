@@ -1,0 +1,9 @@
+[package]
+name = "transcribeRust"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+rig = "0.47.2"
+tokio = { version = "1.54.2", features = ["full"] }
+transcribe-rs = { version = "0.3.12", features = ["whisper-cpp"] }
