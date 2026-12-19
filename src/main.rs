@@ -36,8 +36,23 @@ async fn brain(input_prompt: &str, system_prompt: &str) -> Result<String, Error>
     Ok(response.to_string())
 }
 
+
 #[tokio::main()]
 async fn main() {
+    // Get URL argument
+    let args: Vec<String> = env::args().collect();
+    if args.len() < 2 {
+        eprintln!("Usage: {} <youtube_url>", std::env::args().next().unwrap());
+        std::process::exit(1);
+    }
+
+    let youtube_url = &args[1];
+
+    // Extract video title
+    let title = get_youtube_title()?;
+
+    println!("Video title: {}", title);
+
     // Var setup
     let whisper_env = &env::var("WHISPER_PATH").unwrap();
     let soundfile_env = &env::var("SOUNDFILE_PATH").unwrap();
@@ -52,7 +67,7 @@ async fn main() {
         .transcribe_with(
             &samples,
             &WhisperInferenceParams {
-                initial_prompt: Some("This is a youtube video audio file".to_string()),
+                initial_prompt: Some(title.to_string()), // Use the video title as initial prompt
                 ..Default::default()
             },
         )
@@ -63,7 +78,7 @@ async fn main() {
     let ai_resp = brain(&transcript, SYSTEM_PROMPT).await.unwrap();
 
     // Persistance
-    persist_file("Summary.txt", &ai_resp);
+    persist_file("/Output/Summary.txt", &ai_resp);
 
     // Finishing
     println!("{}", ai_resp);
